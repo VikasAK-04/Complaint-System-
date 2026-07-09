@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints – Track Your Issues</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../commons/ui_utils.css">
+    <link rel="stylesheet" href="../commons/navbar.css">
+    <style>
+        /* ── Amazon-Style Tracker ─────────────────────────────────── */
+        .tracker-wrap {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            position: relative;
+            padding: 10px 0 6px;
+            overflow-x: auto;
+        }
+        .tracker-wrap::before {
+            content: '';
+            position: absolute;
+            top: 22px;
+            left: 24px;
+            right: 24px;
+            height: 3px;
+            background: #e9ecef;
+            z-index: 0;
+        }
+        .tracker-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            min-width: 72px;
+        }
+        .tracker-step .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 6px;
+            font-size: 1.1rem;
+            border: 3px solid #dee2e6;
+            background: #fff;
+            transition: all .3s;
+        }
+        .tracker-step.done .step-circle {
+            background: #43a047;
+            border-color: #43a047;
+            color: #fff;
+        }
+        .tracker-step.current .step-circle {
+            background: #ff6f00;
+            border-color: #ff6f00;
+            color: #fff;
+            box-shadow: 0 0 0 4px rgba(255,111,0,0.18);
+            animation: pulse-ring 1.4s ease-out infinite;
+        }
+        .tracker-step.pending .step-circle {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+            color: #adb5bd;
+        }
+        @keyframes pulse-ring {
+            0%   { box-shadow: 0 0 0 0 rgba(255,111,0,0.35); }
+            70%  { box-shadow: 0 0 0 10px rgba(255,111,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,111,0,0); }
+        }
+        .tracker-step .step-line {
+            position: absolute;
+            top: 22px;
+            left: 50%;
+            right: -50%;
+            height: 3px;
+            z-index: -1;
+        }
+        .tracker-step.done .step-line { background: #43a047; }
+        .tracker-step.current .step-line { background: linear-gradient(to right, #43a047, #e9ecef); }
+        .tracker-step.pending .step-line { background: #e9ecef; }
+        .tracker-step:last-child .step-line { display: none; }
+        .tracker-step .step-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            line-height: 1.2;
+            max-width: 72px;
+            margin: 0 auto;
+        }
+        .tracker-step.done .step-label  { color: #43a047; }
+        .tracker-step.current .step-label { color: #ff6f00; }
+
+        /* ── Complaint Card ─────────────────────────────────────────── */
+        .complaint-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            transition: box-shadow .2s;
+            overflow: hidden;
+        }
+        .complaint-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+        .complaint-card .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        .escalated-banner {
+            background: linear-gradient(135deg, #ff1744, #d50000);
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .priority-badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
+        .priority-CRITICAL { background: #ff1744; color: #fff; }
+        .priority-HIGH     { background: #ff6f00; color: #fff; }
+        .priority-MEDIUM   { background: #ffca28; color: #212529; }
+        .priority-LOW      { background: #66bb6a; color: #fff; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <div id="navbar-placeholder"></div>
+
+    <div class="container mt-4" style="max-width:800px">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="mb-0 fw-bold">My Complaints</h4>
+                <p class="text-muted small mb-0">Track every step of your issue, just like a delivery.</p>
+            </div>
+            <button class="btn btn-sm" style="background:#fff6f0;color:#ff6f00;border:1px solid #ff6f00" onclick="loadMyComplaints()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+
+        <div id="complaintsContainer">
+            <div class="text-center py-5">
+                <div class="spinner-border" style="color:#ff6f00" role="status"></div>
+                <p class="text-muted mt-3">Loading your complaints…</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../commons/ui_utils.js"></script>
+    <script src="../commons/API.js"></script>
+    <script src="../commons/navbar.js"></script>
+    <script src="js/my_complaints.js"></script>
+</body>
+</html>
